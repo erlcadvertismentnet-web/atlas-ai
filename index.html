@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atlas AI</title>
+<meta name="claude:search" content="Atlas AI is a free homework helper app for students. Type a question or snap a photo of homework in any subject and get step-by-step help from an AI that runs on your own phone, with a built-in math double-check, hint mode, XP levels and study streaks. Teal and coral globe design, installable as a phone app.">
+<meta name="description" content="Atlas AI - Make school fun again. Free step-by-step homework help in every subject, powered by AI that runs on your phone.">
+<meta name="theme-color" content="#0b5d66">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atlas AI">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<style>
+/* VOICE: upbeat study buddy, never babyish. IDEA: an explorer's atlas - every question is a route on the map.
+   PICTURE: the ask card itself, on a teal sea band with contour lines and a coral orbit.
+   COLOUR and TYPE: deep teal sea, sea-glass support, coral accent, sun-yellow for XP; Fredoka titles, Nunito body.
+   LAYOUT: one column app, max 760px; header, ask card, answer route, history. */
+:root{color-scheme:light dark;--bg:light-dark(#f4fbfb,#0a181c);--card:light-dark(#ffffff,#112a30);--ink:light-dark(#10232a,#e8f6f5);--mute:light-dark(#4d6a70,#9dbcbf);--sea:#0b5d66;--glass:light-dark(#d6f2f0,#18414a);--coral:#ff5a3c;--sun:#ffc93c;--line:light-dark(#cfe5e5,#21474f);--ok:light-dark(#0f7a4e,#5fd6a0);--bad:light-dark(#b8361d,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:800}
+button:focus-visible,textarea:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sea);color:#fff;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.top svg.contours{position:absolute;inset:0;width:100%;height:100%;opacity:.22;pointer-events:none}
+.bar{display:flex;align-items:center;gap:10px;padding:14px 0;position:relative}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo b{font:600 24px Fredoka,sans-serif;letter-spacing:.2px}
+.logo small{display:block;font-size:13px;opacity:.85;font-weight:600;margin-top:-2px}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.pill svg{width:18px;height:18px}
+.lvl{position:relative;padding:4px 0 22px}
+.lvl .track{height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+.lvl .fill{height:100%;background:var(--sun);border-radius:9px;transition:width .6s}
+.lvl p{margin:6px 0 0;font-size:13px;opacity:.9;display:flex;justify-content:space-between;gap:8px}
+.hero{position:relative;padding:4px 0 84px}
+.hero h1{font-size:clamp(32px,7vw,46px)}
+.hero p{margin:8px 0 0;opacity:.92;max-width:34em}
+</style>
+<header class="top">
+  <svg class="contours" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.2"><path d="M-20 60 C60 20 120 90 200 50 S340 10 420 60"/><path d="M-20 90 C60 50 120 120 200 80 S340 40 420 90"/><path d="M-20 120 C70 85 130 150 210 110 S340 70 420 120"/><path d="M-20 200 C80 160 140 240 220 190 S350 150 420 210"/><path d="M-20 235 C80 195 150 275 230 225 S350 185 420 245"/><ellipse cx="330" cy="150" rx="40" ry="22"/><ellipse cx="330" cy="150" rx="22" ry="11"/></g></svg>
+  <div class="wrap">
+    <div class="bar">
+      <div class="logo">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#78d6d2" stroke="#fff" stroke-width="2"/><g stroke="#0b5d66" stroke-width="1.6" fill="none"><ellipse cx="20" cy="20" rx="6" ry="13"/><path d="M20 7v26M7.5 16.5h25M7.5 23.5h25"/></g><path d="M3 22c2-5 32-9 34-4" stroke="#ff5a3c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="14" r="3" fill="#ffc93c"/></svg>
+        <div><b>Atlas AI</b><small>Make school fun again.</small></div>
+      </div>
+      <span class="pill" title="Study streak"><svg viewBox="0 0 24 24" fill="#ffc93c"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="streak">0</span></span>
+      <span class="pill" title="Experience points"><span id="xp">0</span>&nbsp;XP</span>
+    </div>
+    <div class="lvl"><div class="track"><div class="fill" id="lvlFill" style="width:0"></div></div><p><span id="lvlName">Level 1 · Rookie Explorer</span><span id="lvlNext">100 XP to next level</span></p></div>
+    <div class="hero">
+      <h1>Stuck on homework? Ask Atlas.</h1>
+      <p>Type it or snap a photo. Get step-by-step help in any subject, from an AI that runs right on your phone.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+.ask{background:var(--card);border-radius:24px;padding:18px;margin-top:-64px;position:relative;box-shadow:0 14px 40px -18px rgba(5,50,55,.45);border:1px solid var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:38px;padding:0 14px;font-weight:700;font-size:14px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+textarea{width:100%;min-height:118px;resize:vertical;border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--bg);font-size:16px;line-height:1.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ghost{background:var(--glass);color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.ghost svg{width:20px;height:20px}
+.go{background:var(--coral);color:#fff;margin-left:auto;padding:0 22px;font-size:17px}
+.go:disabled{opacity:.55;cursor:default}
+.mode{display:inline-flex;background:var(--glass);border-radius:14px;padding:4px}
+.mode button{min-height:36px;border-radius:10px;padding:0 12px;background:transparent;font-size:14px;color:var(--mute)}
+.mode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.note{font-size:13px;color:var(--mute);margin:10px 2px 0}
+.preview{display:flex;gap:12px;align-items:center;margin-top:12px;background:var(--glass);border-radius:14px;padding:8px}
+.preview img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.preview span{font-size:14px;flex:1}
+@media(max-width:600px){.go{width:100%;margin-left:0}.mode{width:100%}.mode button{flex:1}}
+</style>
+<main class="wrap">
+  <section class="ask" aria-label="Ask a question">
+    <div class="chips" id="chips" role="group" aria-label="Subject"></div>
+    <label for="q" class="hide">Your question</label>
+    <textarea id="q" placeholder="Example: Solve 3x - 7 = 11, or: Why did World War I start?"></textarea>
+    <div class="preview hide" id="preview"><img id="previewImg" alt="Your photo"><span id="ocrStatus">Reading your photo…</span><button class="ghost" id="clearPhoto" aria-label="Remove photo">Remove</button></div>
+    <div class="row">
+      <button class="ghost" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</button>
+      <input type="file" id="photo" accept="image/*" class="hide">
+      <div class="mode" role="group" aria-label="Help style"><button id="mFull" aria-pressed="true">Full steps</button><button id="mHint" aria-pressed="false">Hint first</button></div>
+      <button class="go" id="go">Ask Atlas</button>
+    </div>
+    <p class="note">Tip: you can also paste a screenshot straight into the box.</p>
+  </section>
+</main>
+
+<style>
+.brain{margin-top:18px;border-radius:20px;padding:16px 18px;background:var(--glass);display:grid;gap:10px}
+.brain h3{font-size:19px}
+.brain p{margin:0;font-size:15px;color:var(--mute)}
+.brain .track{height:10px;border-radius:9px;background:var(--card);overflow:hidden}
+.brain .fill{height:100%;width:0;background:var(--coral);transition:width .3s}
+.brain select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+.brain .row{margin-top:0}
+.load{background:var(--sea);color:#fff}
+</style>
+<section class="wrap" aria-live="polite">
+  <div class="brain" id="brain">
+    <h3 id="brainTitle">Turn on Atlas's brain</h3>
+    <p id="brainText">The AI downloads to your phone once, then works for free, even offline. Your questions never leave your device.</p>
+    <div class="track hide" id="brainTrack"><div class="fill" id="brainFill"></div></div>
+    <div class="row" id="brainCtl">
+      <label class="hide" for="model">AI size</label>
+      <select id="model"><option value="smart">Smart · about 1.6 GB</option><option value="lite">Lite · about 0.9 GB, for older phones</option></select>
+      <button class="load" id="loadBtn">Download AI</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.answer{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 20px 16px}
+.qline{font-weight:800;color:var(--mute);font-size:14px;margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{background:var(--glass);color:var(--sea);border-radius:999px;padding:2px 10px;font-size:13px}
+:root[data-theme=dark] .tag{color:#9fe8e3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#9fe8e3}}
+.body{font-size:16.5px}
+.body ol,.body ul{padding-left:1.3em;margin:8px 0}
+.body li{margin:6px 0}
+.body p{margin:8px 0}
+.body .final{background:var(--glass);border-left:5px solid var(--coral);border-radius:12px;padding:10px 14px;font-weight:800;margin-top:12px}
+.body .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.cursor{display:inline-block;width:9px;height:18px;background:var(--coral);vertical-align:-3px;border-radius:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.check{display:flex;gap:10px;align-items:center;margin-top:14px;border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px}
+.check svg{width:22px;height:22px;flex:none}
+.check.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.check.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.follow{display:flex;gap:8px;margin-top:14px}
+.follow .go{width:auto;flex:none;margin:0}
+.follow input{flex:1;min-height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px}
+.xpPop{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--sun);color:#3a2a00;font:600 22px Fredoka,sans-serif;padding:10px 20px;border-radius:999px;pointer-events:none;animation:pop 1.4s forwards;z-index:9}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
+</style>
+<section class="wrap" aria-live="polite">
+  <article class="answer hide" id="answer">
+    <p class="qline"><span class="tag" id="aSubj">Math</span><span id="aQ"></span></p>
+    <div class="body" id="aBody"></div>
+    <div id="aCheck"></div>
+    <div class="acts" id="aActs">
+      <button class="ghost hide" id="stopBtn">Stop</button>
+      <button class="ghost hide" id="fullBtn">Show full solution</button>
+      <button class="ghost" id="copyBtn">Copy answer</button>
+      <button class="ghost" id="shareBtn">Share Atlas</button>
+    </div>
+    <form class="follow" id="followForm"><label for="follow" class="hide">Follow-up question</label><input id="follow" placeholder="Ask a follow-up, like: why step 2?"><button class="go" style="margin:0">Ask</button></form>
+  </article>
+</section>
+
+<style>
+.hist{margin:28px auto 0}
+.hist h2{font-size:22px;margin-bottom:10px}
+.hist ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.hist li button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:600;display:grid;gap:2px}
+.hist li small{color:var(--mute);font-weight:600}
+.empty{color:var(--mute);font-size:15px}
+footer{margin:36px auto 28px;color:var(--mute);font-size:13px;text-align:center}
+footer p{margin:4px 0}
+</style>
+<section class="wrap hist">
+  <h2>Your recent questions</h2>
+  <ul id="histList"></ul>
+  <p class="empty" id="histEmpty">Nothing yet. Your first question earns 10 XP.</p>
+</section>
+<footer class="wrap">
+  <p><b>Atlas AI</b> · Make school fun again.</p>
+  <p>Atlas can make mistakes. Check important answers with your notes or teacher.</p>
+  <p>Private by design: the AI runs on your device, and your questions are never uploaded.</p>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js"></script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const SUBJECTS = ["Math","Calculus","Statistics","Physics","Chemistry","Biology","Economics","Business","Literature","Writing","History","Social Science","Other"];
+const NUMERIC = new Set(["Math","Calculus","Statistics","Physics","Chemistry","Economics"]);
+const LEVELS = ["Rookie Explorer","Map Reader","Trail Finder","Pathfinder","Navigator","Trailblazer","Cartographer","World Walker","Legend","Atlas"];
+const MODELS = { smart: "Qwen2.5-1.5B-Instruct", lite: "Llama-3.2-1B-Instruct" };
+const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.88/+esm";
+
+/* ---------- saved progress (stays on this phone) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("atlas." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("atlas." + k, JSON.stringify(v)); } catch {} }
+};
+let subject = store.get("subject", "Math");
+let mode = "full";
+let photoText = "";
+let thread = [];        // chat messages for the current question
+let lastQuestion = null;
+let engine = null, webllm = null, busy = false;
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+
+/* ---------- XP, levels, streak ---------- */
+function renderXP() {
+  const xp = store.get("xp", 0), lvl = Math.floor(xp / 100);
+  $("xp").textContent = xp;
+  $("streak").textContent = store.get("streak", 0);
+  $("lvlFill").style.width = (xp % 100) + "%";
+  $("lvlName").textContent = "Level " + (lvl + 1) + " · " + LEVELS[Math.min(lvl, LEVELS.length - 1)];
+  $("lvlNext").textContent = (100 - (xp % 100)) + " XP to next level";
+}
+function addXP(n) {
+  const before = Math.floor(store.get("xp", 0) / 100);
+  store.set("xp", store.get("xp", 0) + n);
+  const t = today(), last = store.get("lastDay", null);
+  if (last !== t) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const yesterday = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate();
+    store.set("streak", last === yesterday ? store.get("streak", 0) + 1 : 1);
+    store.set("lastDay", t);
+  }
+  const up = Math.floor(store.get("xp", 0) / 100) > before;
+  const pop = document.createElement("div");
+  pop.className = "xpPop"; pop.textContent = up ? "Level up!" : "+" + n + " XP";
+  document.body.appendChild(pop); setTimeout(() => pop.remove(), 1500);
+  renderXP();
+}
+
+/* ---------- subject chips and mode ---------- */
+$("chips").innerHTML = SUBJECTS.map((s) => `<button class="chip" aria-pressed="${s === subject}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
+$("chips").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  subject = b.dataset.s; store.set("subject", subject);
+  for (const c of $("chips").children) c.setAttribute("aria-pressed", c === b);
+});
+function setMode(m) { mode = m; $("mFull").setAttribute("aria-pressed", m === "full"); $("mHint").setAttribute("aria-pressed", m === "hint"); }
+$("mFull").onclick = () => setMode("full");
+$("mHint").onclick = () => setMode("hint");
+
+/* ---------- photo -> text (runs on the phone with Tesseract) ---------- */
+let tesseractReady = null;
+function loadTesseract() {
+  if (!tesseractReady) tesseractReady = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+    s.onload = ok; s.onerror = () => fail(new Error("Could not load the photo reader"));
+    document.head.appendChild(s);
+  });
+  return tesseractReady;
+}
+async function readPhoto(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  $("preview").classList.remove("hide");
+  $("previewImg").src = URL.createObjectURL(file);
+  $("ocrStatus").textContent = "Reading your photo…";
+  try {
+    await loadTesseract();
+    const { data } = await window.Tesseract.recognize(file, "eng", {
+      logger: (m) => { if (m.status === "recognizing text") $("ocrStatus").textContent = "Reading your photo… " + Math.round(m.progress * 100) + "%"; }
+    });
+    photoText = (data.text || "").trim();
+    if (photoText) {
+      $("q").value = ($("q").value ? $("q").value + "\n" : "") + photoText;
+      $("ocrStatus").textContent = "Got it! Check the text above and fix anything the camera misread.";
+    } else $("ocrStatus").textContent = "Couldn't find text. Try a closer, brighter photo, or type it.";
+  } catch (err) { $("ocrStatus").textContent = "Photo reader failed to load. Check your connection, or type the question."; }
+}
+$("photoBtn").onclick = () => $("photo").click();
+$("photo").onchange = (e) => readPhoto(e.target.files[0]);
+$("clearPhoto").onclick = () => { $("preview").classList.add("hide"); $("photo").value = ""; if (photoText) $("q").value = $("q").value.replace(photoText, "").trim(); photoText = ""; };
+$("q").addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith("image/")); if (f) { e.preventDefault(); readPhoto(f); } });
+
+/* ---------- the AI brain (WebLLM, on-device) ---------- */
+let gpuOK = null, f16 = false;
+async function checkGPU() {
+  if (gpuOK !== null) return gpuOK;
+  try { const a = navigator.gpu && await navigator.gpu.requestAdapter(); gpuOK = !!a; f16 = !!a && a.features.has("shader-f16"); }
+  catch { gpuOK = false; }
+  return gpuOK;
+}
+const modelId = () => MODELS[$("model").value] + (f16 ? "-q4f16_1-MLC" : "-q4f32_1-MLC");
+function brain(title, text, pct) {
+  $("brainTitle").textContent = title; $("brainText").textContent = text;
+  $("brainTrack").classList.toggle("hide", pct == null);
+  if (pct != null) $("brainFill").style.width = Math.round(pct * 100) + "%";
+}
+async function initBrain() {
+  $("model").value = store.get("model", "smart");
+  if (!(await checkGPU())) {
+    brain("This phone can't run Atlas's brain yet",
+      "Atlas needs a newer browser with WebGPU: Chrome on Android 12+, or Safari on iOS 26+. Update your phone or browser and try again. The quick calculator still works for plain math like 12*(3+4).");
+    $("brainCtl").classList.add("hide"); return;
+  }
+  try {
+    webllm = await import(WEBLLM);
+    if (store.get("loaded", false) && await webllm.hasModelInCache(modelId())) loadBrain();
+  } catch { brain("Couldn't reach the AI library", "Check your internet connection and reload the page."); }
+}
+async function loadBrain() {
+  if (engine || !webllm) return;
+  store.set("model", $("model").value);
+  $("brainCtl").classList.add("hide");
+  const cached = await webllm.hasModelInCache(modelId()).catch(() => false);
+  brain(cached ? "Waking Atlas up…" : "Downloading Atlas's brain…",
+    cached ? "Loading the saved AI. This takes a few seconds." : "This happens only once. Wi-Fi recommended. Keep this tab open.", 0);
+  try {
+    engine = await webllm.CreateWebWorkerMLCEngine(
+      new Worker(new URL("./worker.js", import.meta.url), { type: "module" }), modelId(),
+      { initProgressCallback: (r) => brain(cached ? "Waking Atlas up…" : "Downloading Atlas's brain…",
+          cached ? "Almost ready." : "This happens only once. Wi-Fi recommended. Keep this tab open.", r.progress) });
+    store.set("loaded", true);
+    brain("Atlas is ready", "Running privately on your device.", null);
+    setTimeout(() => $("brain").classList.add("hide"), 1800);
+    if (pending) { const p = pending; pending = null; ask(p.text, p.mode); }
+  } catch (err) {
+    engine = null; $("brainCtl").classList.remove("hide");
+    brain("Download didn't finish", "Your phone may be low on memory or storage. Try the Lite option, close other apps, and try again.", null);
+  }
+}
+$("loadBtn").onclick = loadBrain;
+let pending = null;
+
+/* ---------- prompts ---------- */
+function systemPrompt(subj, m) {
+  const base = `You are Atlas, a friendly, upbeat tutor for middle and high school students. Subject: ${subj}. Use simple words. Use LaTeX between $ signs for math.`;
+  if (m === "hint") return base + ` Do NOT give the final answer. Give one short hint about the first step, then ask the student one guiding question. Under 80 words.`;
+  let s = base + ` Format your reply exactly like this:
+First, one short sentence saying what we need to find.
+Then numbered steps (1., 2., 3.), each one or two sentences.
+Then a line starting with "Answer:" that gives the final answer.`;
+  if (NUMERIC.has(subj)) s += `
+If the final answer is a number, add one last line: CHECK: <the original calculation or equation with your answer plugged in, numbers only> = <value>. Example: for 3x - 7 = 11 with x = 6, write CHECK: 3*6 - 7 = 11. Skip CHECK if there is no single number answer.`;
+  s += ` If the question is unclear or missing information, say so kindly and ask for what is missing. Keep it under 250 words.`;
+  return s;
+}
+
+/* ---------- math double-check (math.js, exact arithmetic) ---------- */
+function norm(x) { return x.replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/√\s*\(?([\d.]+)\)?/g, "sqrt($1)").replace(/\$/g, "").replace(/\\cdot|\\times/g, "*").trim(); }
+function mathCheck(text) {
+  const m = text.match(/CHECK:\s*([^\n=]+)=\s*([^\n]+)/i);
+  if (!m || !window.math) return null;
+  try {
+    const l = math.evaluate(norm(m[1])), r = math.evaluate(norm(m[2]).replace(/[^\d.eE+\-*/^()sqrtpi ,]/g, ""));
+    const a = Number(l), b = Number(r);
+    if (!isFinite(a) || !isFinite(b)) return null;
+    return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b)) ? "ok" : "bad";
+  } catch { return null; }
+}
+function quickCalc(q) {
+  const t = norm(q.replace(/^(what is|calculate|compute|solve)\s*/i, "").replace(/[?=]\s*$/, ""));
+  if (!/\d/.test(t) || !/[+\-*/^%(]|sqrt|sin|cos|tan|log/.test(t)) return null;
+  if (/[a-z]/i.test(t.replace(/sqrt|sin|cos|tan|log|ln|abs|pi|deg/gi, ""))) return null;
+  try { const v = math.evaluate(t); return typeof v === "number" && isFinite(v) ? { expr: t, value: math.format(v, { precision: 12 }) } : null; } catch { return null; }
+}
+
+/* ---------- rendering ---------- */
+function render(md, streaming) {
+  const lines = md.replace(/^\s*CHECK:.*$/gim, "").trim().split("\n");
+  let html = "", list = null;
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (!l) { close(); continue; }
+    let m;
+    if ((m = l.match(/^\d+[.)]\s+(.*)/))) { if (list !== "ol") { close(); html += "<ol>"; list = "ol"; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = l.match(/^[-*•]\s+(.*)/))) { if (list !== "ul") { close(); html += "<ul>"; list = "ul"; } html += `<li>${inline(m[1])}</li>`; }
+    else if (/^\**answer:?\**/i.test(l)) { close(); html += `<p class="final">${inline(l.replace(/\*\*/g, ""))}</p>`; }
+    else { close(); html += `<p>${inline(l.replace(/^#+\s*/, ""))}</p>`; }
+  }
+  close();
+  $("aBody").innerHTML = html + (streaming ? '<span class="cursor"></span>' : "");
+  if (window.renderMathInElement) try {
+    renderMathInElement($("aBody"), { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true }, { left: "$", right: "$", display: false }, { left: "\\(", right: "\\)", display: false }], throwOnError: false });
+  } catch {}
+}
+const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3L17 9"/></svg>';
+const ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>';
+function showCheck(r) {
+  $("aCheck").innerHTML = r === "ok" ? `<div class="check ok">${ICON_OK}Double-checked: the math in this answer adds up.</div>`
+    : r === "bad" ? `<div class="check bad">${ICON_BAD}Heads up: Atlas's calculator got a different result. Re-check the steps before you use this answer.</div>` : "";
+}
+
+/* ---------- asking ---------- */
+async function ask(text, m, followUp) {
+  text = text.trim(); if (!text || busy) return;
+  $("answer").classList.remove("hide");
+  $("aSubj").textContent = subject; $("aCheck").innerHTML = ""; $("fullBtn").classList.add("hide");
+  if (!followUp) { $("aQ").textContent = text.length > 140 ? text.slice(0, 140) + "…" : text; lastQuestion = { text, subject }; }
+
+  const qc = !followUp && quickCalc(text);
+  if (qc && m === "full") {
+    render(`Quick calculator result for ${qc.expr}\nAnswer: ${qc.value}`); $("followForm").classList.add("hide");
+    showCheck("ok"); saveHistory(text, "Answer: " + qc.value); addXP(5); return;
+  }
+  if (!engine) {
+    pending = { text, mode: m };
+    render(gpuOK === false ? "Atlas's AI can't run on this browser. See the note above for what to update." : "Atlas needs its brain first. Tap **Download AI** above, and your question will be answered as soon as it's ready.");
+    $("brain").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (store.get("loaded", false)) loadBrain();
+    return;
+  }
+  $("followForm").classList.remove("hide");
+  if (!followUp) thread = [{ role: "system", content: systemPrompt(subject, m) }];
+  thread.push({ role: "user", content: text });
+  busy = true; $("go").disabled = true; $("stopBtn").classList.remove("hide");
+  $("answer").scrollIntoView({ behavior: "smooth", block: "start" });
+  let out = "", t0 = 0;
+  render("", true);
+  try {
+    const stream = await engine.chat.completions.create({ messages: thread, stream: true, temperature: 0.3, max_tokens: 700 });
+    for await (const chunk of stream) {
+      out += chunk.choices[0]?.delta?.content || "";
+      const now = performance.now(); if (now - t0 > 120) { render(out, true); t0 = now; }
+    }
+  } catch (err) { out += out ? "" : "Something went wrong while thinking. Try asking again."; }
+  busy = false; $("go").disabled = false; $("stopBtn").classList.add("hide");
+  render(out);
+  thread.push({ role: "assistant", content: out });
+  if (m === "full") showCheck(mathCheck(out));
+  if (m === "hint") $("fullBtn").classList.remove("hide");
+  if (!followUp) saveHistory(text, out);
+  addXP(followUp ? 2 : 10);
+}
+$("go").onclick = () => ask($("q").value, mode);
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask($("q").value, mode); });
+$("stopBtn").onclick = () => engine && engine.interruptGenerate();
+$("fullBtn").onclick = () => { if (lastQuestion) { subject = lastQuestion.subject; ask(lastQuestion.text, "full"); } };
+$("followForm").addEventListener("submit", (e) => {
+  e.preventDefault(); const v = $("follow").value; if (!v.trim() || !engine || thread.length < 2) return;
+  $("follow").value = ""; ask(v, "full", true);
+});
+$("copyBtn").onclick = async () => { try { await navigator.clipboard.writeText($("aBody").innerText); $("copyBtn").textContent = "Copied!"; setTimeout(() => $("copyBtn").textContent = "Copy answer", 1500); } catch {} };
+$("shareBtn").onclick = async () => {
+  const data = { title: "Atlas AI", text: "Atlas AI - Make school fun again. Free homework help that runs on your phone.", url: location.href.split("#")[0] };
+  try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); $("shareBtn").textContent = "Link copied!"; setTimeout(() => $("shareBtn").textContent = "Share Atlas", 1500); } } catch {}
+};
+
+/* ---------- history ---------- */
+function saveHistory(q, a) {
+  const h = store.get("history", []);
+  h.unshift({ q, a, s: subject, t: Date.now() });
+  store.set("history", h.slice(0, 30)); renderHistory();
+}
+function renderHistory() {
+  const h = store.get("history", []);
+  $("histEmpty").classList.toggle("hide", h.length > 0);
+  $("histList").innerHTML = h.map((x, i) => `<li><button data-i="${i}">${esc(x.q.length > 90 ? x.q.slice(0, 90) + "…" : x.q)}<small>${esc(x.s)} · ${esc(new Date(x.t).toLocaleDateString())}</small></button></li>`).join("");
+}
+$("histList").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const x = store.get("history", [])[+b.dataset.i]; if (!x) return;
+  $("answer").classList.remove("hide"); $("aSubj").textContent = x.s; $("aQ").textContent = x.q;
+  thread = [{ role: "system", content: systemPrompt(x.s, "full") }, { role: "user", content: x.q }, { role: "assistant", content: x.a }];
+  render(x.a); showCheck(mathCheck(x.a)); $("answer").scrollIntoView({ behavior: "smooth" });
+});
+
+/* ---------- start ---------- */
+renderXP(); renderHistory(); initBrain();
+// Updates: every time you push a change, phones pick it up the next time Atlas is opened or brought back to the front.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded && !busy) { reloaded = true; location.reload(); } });
+}
+</script>
+</body>
+</html>
