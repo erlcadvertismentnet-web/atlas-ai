@@ -119,13 +119,13 @@ textarea{width:100%;min-height:118px;resize:vertical;border:1.5px solid var(--li
 </style>
 <section class="wrap" aria-live="polite">
   <div class="brain" id="brain">
-    <h3 id="brainTitle">Turn on Atlas's brain</h3>
-    <p id="brainText">The AI downloads to your phone once, then works for free, even offline. Your questions never leave your device.</p>
+    <h3 id="brainTitle">Starting Atlas…</h3>
+    <p id="brainText">Atlas's AI runs right on your phone, so it's free, private and works offline.</p>
     <div class="track hide" id="brainTrack"><div class="fill" id="brainFill"></div></div>
-    <div class="row" id="brainCtl">
+    <div class="row hide" id="brainCtl">
       <label class="hide" for="model">AI size</label>
       <select id="model"><option value="smart">Smart · about 1.6 GB</option><option value="lite">Lite · about 0.9 GB, for older phones</option></select>
-      <button class="load" id="loadBtn">Download AI</button>
+      <button class="load" id="loadBtn">Set up now</button>
     </div>
   </div>
 </section>
@@ -302,36 +302,51 @@ function brain(title, text, pct) {
   if (pct != null) $("brainFill").style.width = Math.round(pct * 100) + "%";
 }
 async function initBrain() {
-  $("model").value = store.get("model", "smart");
+  // Pick the AI size automatically: Lite for phones with little memory, Smart otherwise.
+  const mem = navigator.deviceMemory || 8;
+  $("model").value = store.get("model", mem <= 4 ? "lite" : "smart");
   if (!(await checkGPU())) {
-    brain("This phone can't run Atlas's brain yet",
+    brain("This phone can't run Atlas's AI yet",
       "Atlas needs a newer browser with WebGPU: Chrome on Android 12+, or Safari on iOS 26+. Update your phone or browser and try again. The quick calculator still works for plain math like 12*(3+4).");
     $("brainCtl").classList.add("hide"); return;
   }
-  try {
-    webllm = await import(WEBLLM);
-    if (store.get("loaded", false) && await webllm.hasModelInCache(modelId())) loadBrain();
-  } catch { brain("Couldn't reach the AI library", "Check your internet connection and reload the page."); }
+  try { webllm = await import(WEBLLM); }
+  catch { brain("Couldn't reach Atlas's AI", "Check your internet connection and reload the page."); return; }
+  const cached = await webllm.hasModelInCache(modelId()).catch(() => false);
+  const c = navigator.connection || {};
+  const onData = c.saveData || c.type === "cellular" || /2g|3g/.test(c.effectiveType || "");
+  // Built-in feel: set up automatically. Only ask first on mobile data / data saver.
+  if (cached || !onData) loadBrain();
+  else {
+    brain("Set up Atlas on Wi-Fi?", "Atlas's AI is a one-time setup of about " + SIZES[$("model").value] + ". You look like you're on mobile data, so tap Set up now, or come back on Wi-Fi.", null);
+    $("brainCtl").classList.remove("hide");
+  }
 }
+const SIZES = { smart: "1.6 GB", lite: "0.9 GB" };
+let triedLite = false;
 async function loadBrain() {
   if (engine || !webllm) return;
   store.set("model", $("model").value);
-  $("brainCtl").classList.add("hide");
+  $("brainCtl").classList.add("hide"); $("brain").classList.remove("hide");
   const cached = await webllm.hasModelInCache(modelId()).catch(() => false);
-  brain(cached ? "Waking Atlas up…" : "Downloading Atlas's brain…",
-    cached ? "Loading the saved AI. This takes a few seconds." : "This happens only once. Wi-Fi recommended. Keep this tab open.", 0);
+  const title = cached ? "Starting Atlas…" : "Setting up Atlas (one time only)…";
+  const text = cached ? "Almost ready." : "You can type your question now. Atlas answers it the moment setup finishes. Keep this page open.";
+  brain(title, text, 0);
   try {
     engine = await webllm.CreateWebWorkerMLCEngine(
       new Worker(new URL("./worker.js", import.meta.url), { type: "module" }), modelId(),
-      { initProgressCallback: (r) => brain(cached ? "Waking Atlas up…" : "Downloading Atlas's brain…",
-          cached ? "Almost ready." : "This happens only once. Wi-Fi recommended. Keep this tab open.", r.progress) });
+      { initProgressCallback: (r) => brain(title, text, r.progress) });
     store.set("loaded", true);
-    brain("Atlas is ready", "Running privately on your device.", null);
+    brain("Atlas is ready", "Running privately on your device. It works offline from now on.", null);
     setTimeout(() => $("brain").classList.add("hide"), 1800);
     if (pending) { const p = pending; pending = null; ask(p.text, p.mode); }
   } catch (err) {
-    engine = null; $("brainCtl").classList.remove("hide");
-    brain("Download didn't finish", "Your phone may be low on memory or storage. Try the Lite option, close other apps, and try again.", null);
+    engine = null;
+    if (!triedLite && $("model").value === "smart") {   // not enough memory: quietly switch to Lite
+      triedLite = true; $("model").value = "lite"; return loadBrain();
+    }
+    $("brainCtl").classList.remove("hide");
+    brain("Setup didn't finish", "Your phone may be low on storage or memory, or the connection dropped. Close other apps and tap Set up again.", null);
   }
 }
 $("loadBtn").onclick = loadBrain;
@@ -412,9 +427,8 @@ async function ask(text, m, followUp) {
   }
   if (!engine) {
     pending = { text, mode: m };
-    render(gpuOK === false ? "Atlas's AI can't run on this browser. See the note above for what to update." : "Atlas needs its brain first. Tap **Download AI** above, and your question will be answered as soon as it's ready.");
+    render(gpuOK === false ? "Atlas's AI can't run on this browser. See the note above for what to update." : "Got it! Atlas is still finishing its one-time setup. Your question will be answered automatically the moment it's ready.");
     $("brain").scrollIntoView({ behavior: "smooth", block: "center" });
-    if (store.get("loaded", false)) loadBrain();
     return;
   }
   $("followForm").classList.remove("hide");
