@@ -1,4 +1,4 @@
-# Atlas AI — Make school fun again.
+# Atlas Math — Make school fun again.
 
 Free homework helper PWA. The AI runs on the student's phone (WebLLM), so there are no server costs.
 

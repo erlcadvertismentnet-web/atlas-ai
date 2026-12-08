@@ -1,6 +1,6 @@
 // Atlas AI service worker: makes the app installable and open offline.
 // (The AI model itself is cached separately by WebLLM.)
-const CACHE = "atlas-shell-v2";
+const CACHE = "atlas-shell-v3";
 const SHELL = ["./", "./index.html", "./worker.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/logo.png"];
 

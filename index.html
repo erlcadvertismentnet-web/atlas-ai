@@ -3,149 +3,164 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Atlas AI</title>
-<meta name="claude:search" content="Atlas AI is a free homework helper app for students. Type a question or snap a photo of homework in any subject and get step-by-step help from an AI that runs on your own phone, with a built-in math double-check, hint mode, XP levels and study streaks. Teal and coral globe design, installable as a phone app.">
-<meta name="description" content="Atlas AI - Make school fun again. Free step-by-step homework help in every subject, powered by AI that runs on your phone.">
+<title>Atlas Math</title>
+<meta name="claude:search" content="Atlas Math is a free homework helper app for students with several pages: a home dashboard with a daily challenge, a solver that takes typed questions or camera photos and gives exact math answers with step-by-step AI explanations, a practice page with generated problems and XP, saved history, and a passes page describing Atlas Math+ and Atlas Math Premium. Teal, coral and sunny yellow globe brand with a bottom tab bar like a phone app.">
+<meta name="description" content="Atlas Math - Make school fun again. Exact answers and step-by-step help for homework, right on your phone.">
 <meta name="theme-color" content="#0b5d66">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Atlas AI">
+<meta name="apple-mobile-web-app-title" content="Atlas Math">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
 <style>
-/* VOICE: upbeat study buddy, never babyish. IDEA: an explorer's atlas - every question is a route on the map.
-   PICTURE: the ask card itself, on a teal sea band with contour lines and a coral orbit.
-   COLOUR and TYPE: deep teal sea, sea-glass support, coral accent, sun-yellow for XP; Fredoka titles, Nunito body.
-   LAYOUT: one column app, max 760px; header, ask card, answer route, history. */
-:root{color-scheme:light dark;--bg:light-dark(#f4fbfb,#0a181c);--card:light-dark(#ffffff,#112a30);--ink:light-dark(#10232a,#e8f6f5);--mute:light-dark(#4d6a70,#9dbcbf);--sea:#0b5d66;--glass:light-dark(#d6f2f0,#18414a);--coral:#ff5a3c;--sun:#ffc93c;--line:light-dark(#cfe5e5,#21474f);--ok:light-dark(#0f7a4e,#5fd6a0);--bad:light-dark(#b8361d,#ff8a70)}
+/* VOICE: playful study app, confident like a game lobby. IDEA: a mission map - each page is a stop on the student's route.
+   PICTURE: home hero card with the globe and a level ring; solver card; practice card with big problem.
+   COLOUR and TYPE: teal sea ground band, white cards, coral actions, sun-yellow rewards; Fredoka headings, Nunito body.
+   LAYOUT: app shell, 560px column on phones, bottom tab bar; top nav from 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#eef7f7,#081417);--card:light-dark(#fff,#10252a);--soft:light-dark(#e1f3f2,#163a41);--ink:light-dark(#0f2329,#e9f7f6);--mute:light-dark(#52707a,#9dbcc0);--line:light-dark(#d4e8e8,#22464d);--sea:#0b5d66;--sea2:#0e7c86;--coral:#ff5a3c;--sun:#ffc23d;--ok:light-dark(#0f7a4e,#5fd6a0);--bad:light-dark(#b8361d,#ff8a70)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
 button,select,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:800}
-button:focus-visible,textarea:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .hide{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+.ghost{background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.ghost svg{width:20px;height:20px}
+.go{background:var(--coral);color:#fff;font-size:17px;padding:0 22px}
+.go:disabled{opacity:.55}
+.page{display:none;padding-top:14px;animation:in .25s ease}
+.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.ptitle{font-size:30px;margin:6px 0 4px}
+.psub{color:var(--mute);margin:0 0 14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(min-width:900px){body{padding-bottom:30px}.wrap{max-width:760px}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--sea);color:#fff;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
-.top svg.contours{position:absolute;inset:0;width:100%;height:100%;opacity:.22;pointer-events:none}
-.bar{display:flex;align-items:center;gap:10px;padding:14px 0;position:relative}
-.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
-.logo .mark{background:#fff;border-radius:14px;padding:3px;display:block}
-.logo b{font:600 24px Fredoka,sans-serif;letter-spacing:.2px}
-.logo small{display:block;font-size:13px;opacity:.85;font-weight:600;margin-top:-2px}
-.pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap}
-.pill svg{width:18px;height:18px}
-.lvl{position:relative;padding:4px 0 22px}
-.lvl .track{height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
-.lvl .fill{height:100%;background:var(--sun);border-radius:9px;transition:width .6s}
-.lvl p{margin:6px 0 0;font-size:13px;opacity:.9;display:flex;justify-content:space-between;gap:8px}
-.hero{position:relative;padding:4px 0 84px}
-.hero h1{font-size:clamp(32px,7vw,46px)}
-.hero p{margin:8px 0 0;opacity:.92;max-width:34em}
+.top{position:sticky;top:0;z-index:5;background:var(--sea);color:#fff;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:10px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:#fff;text-decoration:none}
+.brand img{width:40px;height:40px;background:#fff;border-radius:12px;padding:3px}
+.brand b{font:700 21px Fredoka,sans-serif;display:block;line-height:1}
+.brand small{font-size:12px;opacity:.85;font-weight:700}
+.pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);border-radius:999px;padding:6px 11px;font-weight:800;font-size:14px;white-space:nowrap}
+.pill svg{width:16px;height:16px}
+.tnav{display:none;gap:4px}
+.tnav a{color:#fff;text-decoration:none;font-weight:800;padding:8px 12px;border-radius:12px;opacity:.8}
+.tnav a[aria-current=page]{background:rgba(255,255,255,.16);opacity:1}
+@media(min-width:900px){.tnav{display:flex}}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs a{display:grid;justify-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:800;padding:4px 0;border-radius:12px}
+.tabs svg{width:24px;height:24px}
+.tabs a[aria-current=page]{color:var(--sea2)}
+.tabs a[aria-current=page] svg{background:var(--soft);border-radius:10px;padding:2px;width:40px}
+:root[data-theme=dark] .tabs a[aria-current=page]{color:#7fdcd5}
+@media(min-width:900px){.tabs{display:none}}
 </style>
 <header class="top">
-  <svg class="contours" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.2"><path d="M-20 60 C60 20 120 90 200 50 S340 10 420 60"/><path d="M-20 90 C60 50 120 120 200 80 S340 40 420 90"/><path d="M-20 120 C70 85 130 150 210 110 S340 70 420 120"/><path d="M-20 200 C80 160 140 240 220 190 S350 150 420 210"/><path d="M-20 235 C80 195 150 275 230 225 S350 185 420 245"/><ellipse cx="330" cy="150" rx="40" ry="22"/><ellipse cx="330" cy="150" rx="22" ry="11"/></g></svg>
-  <div class="wrap">
-    <div class="bar">
-      <div class="logo">
-        <img src="icons/logo.png" alt="" width="44" height="44" class="mark">
-        <div><b>Atlas AI</b><small>Make school fun again.</small></div>
-      </div>
-      <span class="pill" title="Study streak"><svg viewBox="0 0 24 24" fill="#ffc93c"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="streak">0</span></span>
-      <span class="pill" title="Experience points"><span id="xp">0</span>&nbsp;XP</span>
-    </div>
-    <div class="lvl"><div class="track"><div class="fill" id="lvlFill" style="width:0"></div></div><p><span id="lvlName">Level 1 · Rookie Explorer</span><span id="lvlNext">100 XP to next level</span></p></div>
-    <div class="hero">
-      <h1>Stuck on homework? Ask Atlas.</h1>
-      <p>Type it or snap a photo. Get step-by-step help in any subject, from an AI that runs right on your phone.</p>
-    </div>
+  <div class="wrap bar">
+    <a class="brand" href="#home"><img src="icons/logo.png" alt=""><span><b>Atlas Math</b><small>Make school fun again.</small></span></a>
+    <nav class="tnav" aria-label="Pages"><a href="#home">Home</a><a href="#solve">Solve</a><a href="#practice">Practice</a><a href="#history">History</a><a href="#passes">Passes</a></nav>
+    <span class="pill" title="Study streak"><svg viewBox="0 0 24 24" fill="#ffc23d"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="streak">0</span></span>
+    <span class="pill" title="Experience points"><span id="xp">0</span>&nbsp;XP</span>
   </div>
 </header>
 
 <style>
-.ask{background:var(--card);border-radius:24px;padding:18px;margin-top:-64px;position:relative;box-shadow:0 14px 40px -18px rgba(5,50,55,.45);border:1px solid var(--line)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
-.chip{flex:none;border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:38px;padding:0 14px;font-weight:700;font-size:14px;color:var(--mute)}
-.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--coral)}
-.chips{padding:6px 6px 12px}
-textarea{width:100%;min-height:118px;resize:vertical;border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--bg);font-size:16px;line-height:1.5}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
-.ghost{background:var(--glass);color:var(--ink);display:inline-flex;align-items:center;gap:8px}
-.ghost svg{width:20px;height:20px}
-.go{background:var(--coral);color:#fff;margin-left:auto;padding:0 22px;font-size:17px}
-.go:disabled{opacity:.55;cursor:default}
-.mode{display:inline-flex;background:var(--glass);border-radius:14px;padding:4px}
-.mode button{min-height:36px;border-radius:10px;padding:0 12px;background:transparent;font-size:14px;color:var(--mute)}
-.mode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.note{font-size:13px;color:var(--mute);margin:10px 2px 0}
-.preview{display:flex;gap:12px;align-items:center;margin-top:12px;background:var(--glass);border-radius:14px;padding:8px}
-.preview img{width:64px;height:64px;object-fit:cover;border-radius:10px}
-.preview span{font-size:14px;flex:1}
-@media(max-width:600px){.go{width:100%;margin-left:0}.mode{width:100%}.mode button{flex:1}}
+.hero{background:linear-gradient(160deg,var(--sea),var(--sea2));color:#fff;border-radius:28px;padding:22px;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.hero h1{font-size:clamp(30px,8vw,40px)}
+.hero p{margin:6px 0 0;opacity:.9}
+.ring{width:108px;height:108px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:700 26px Fredoka,sans-serif;line-height:1}
+.ring small{display:block;font:800 11px Nunito,sans-serif;opacity:.85}
+.lvl{grid-column:1/-1;font-size:14px;font-weight:700;opacity:.92;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.quick{display:flex;gap:8px;margin-top:14px}
+.quick input{flex:1;min-height:52px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
+.sec{margin-top:22px}
+.sec h2{font-size:22px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h2 a{font:800 14px Nunito,sans-serif;color:var(--sea2);text-decoration:none}
+.daily{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;border-top:6px solid var(--sun)}
+.daily .prob{font:600 28px Fredoka,sans-serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ans{flex:1;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;min-width:120px}
+.fb{font-weight:800;margin:0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sub{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;display:grid;gap:6px;justify-items:start;text-align:left;font-weight:800;font-size:14px;min-height:84px}
+.sub i{width:30px;height:30px;border-radius:10px;display:block}
+.promo{margin-top:22px;display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);border-radius:24px;padding:18px;text-decoration:none}
+.promo b{font:600 20px Fredoka,sans-serif;display:block}
+.promo span{flex:1;font-size:14px;opacity:.85}
+.promo em{font-style:normal;background:var(--sun);color:#3a2a00;border-radius:12px;padding:10px 14px;font-weight:800;white-space:nowrap}
 </style>
 <main class="wrap">
-  <section class="ask" aria-label="Ask a question">
-    <div class="chips" id="chips" role="group" aria-label="Subject"></div>
-    <label for="q" class="hide">Your question</label>
-    <textarea id="q" placeholder="Example: Solve 3x - 7 = 11, or: Why did World War I start?"></textarea>
-    <div class="preview hide" id="preview"><img id="previewImg" alt="Your photo"><span id="ocrStatus">Reading your photo…</span><button class="ghost" id="clearPhoto" aria-label="Remove photo">Remove</button></div>
-    <div class="row">
-      <button class="ghost hide" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
-      <button class="ghost" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>Upload</button>
-      <input type="file" id="cam" accept="image/*" capture="environment" class="hide">
-      <input type="file" id="photo" accept="image/*" class="hide">
-      <div class="mode" role="group" aria-label="Help style"><button id="mFull" aria-pressed="true">Full steps</button><button id="mHint" aria-pressed="false">Hint first</button></div>
-      <button class="go" id="go">Ask Atlas</button>
-    </div>
-    <p class="note">Tip: snap your homework with Camera, or upload or paste a screenshot. Math equations are solved exactly by Atlas's math engine.</p>
-  </section>
-</main>
+<section class="page" id="p-home" aria-label="Home">
+  <div class="hero">
+    <div><h1 id="hello">Ready to explore?</h1><p>Snap a problem, get the exact answer, and level up while you learn.</p></div>
+    <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="10"/><circle id="ringArc" cx="50" cy="50" r="42" fill="none" stroke="#ffc23d" stroke-width="10" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"/></svg><span><span id="lvlNum">1<small>LEVEL</small></span></span></div>
+    <div class="lvl"><span id="lvlName">Rookie Explorer</span><span id="lvlNext">100 XP to next level</span></div>
+    <div class="hide" id="lvlFill"></div>
+  </div>
+  <form class="quick" id="quickForm"><label for="quick" class="hide">Quick question</label><input id="quick" placeholder="Type a problem, like 2x + 5 = 17"><button class="go">Solve</button></form>
 
-<style>
-.brain{margin-top:18px;border-radius:20px;padding:16px 18px;background:var(--glass);display:grid;gap:10px}
-.brain h3{font-size:19px}
-.brain p{margin:0;font-size:15px;color:var(--mute)}
-.brain .track{height:10px;border-radius:9px;background:var(--card);overflow:hidden}
-.brain .fill{height:100%;width:0;background:var(--coral);transition:width .3s}
-.brain select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
-.brain .row{margin-top:0}
-.load{background:var(--sea);color:#fff}
-</style>
-<section class="wrap" aria-live="polite">
-  <div class="brain" id="brain">
-    <h3 id="brainTitle">Starting Atlas…</h3>
-    <p id="brainText">Atlas's AI runs right on your phone, so it's free, private and works offline.</p>
-    <div class="track hide" id="brainTrack"><div class="fill" id="brainFill"></div></div>
-    <div class="row hide" id="brainCtl">
-      <label class="hide" for="model">AI size</label>
-      <select id="model"><option value="smart">Smart · about 1.6 GB</option><option value="lite">Lite · about 0.9 GB, for older phones</option></select>
-      <button class="load" id="loadBtn">Set up now</button>
+  <div class="sec">
+    <h2>Daily challenge <a href="#practice">More practice</a></h2>
+    <div class="daily">
+      <div class="prob" id="dProb"></div>
+      <form class="row" id="dForm"><label for="dAns" class="hide">Your answer</label><input class="ans" id="dAns" inputmode="decimal" placeholder="Your answer"><button class="go">Check</button></form>
+      <p class="fb" id="dFb"></p>
     </div>
   </div>
+
+  <div class="sec">
+    <h2>Pick a subject</h2>
+    <div class="subs" id="subGrid"></div>
+  </div>
+
+  <a class="promo" href="#passes"><span><b>Atlas Math+</b>More power for exam season. See what each pass includes.</span><em>See passes</em></a>
 </section>
 
 <style>
-.answer{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 20px 16px}
+.ask .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 6px 12px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:38px;padding:0 14px;font-weight:800;font-size:14px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--coral)}
+textarea{width:100%;min-height:120px;resize:vertical;border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--bg);font-size:16px;line-height:1.5}
+.ask .row{margin-top:12px}
+.mode{display:inline-flex;background:var(--soft);border-radius:14px;padding:4px;width:100%}
+.mode button{flex:1;min-height:38px;border-radius:10px;background:transparent;font-size:14px;color:var(--mute)}
+.mode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ask .go{width:100%}
+.note{font-size:13px;color:var(--mute);margin:10px 2px 0}
+.preview{display:flex;gap:12px;align-items:center;margin-top:12px;background:var(--soft);border-radius:14px;padding:8px}
+.preview img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.preview span{font-size:14px;flex:1}
+.brain{margin-top:14px;border-radius:20px;padding:14px 16px;background:var(--soft);display:grid;gap:8px}
+.brain h3{font-size:18px}
+.brain p{margin:0;font-size:14px;color:var(--mute)}
+.track{height:10px;border-radius:9px;background:var(--card);overflow:hidden}
+.fill{height:100%;width:0;background:var(--coral);transition:width .3s}
+.brain select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+.load{background:var(--sea);color:#fff}
+.answer{margin-top:14px}
 .qline{font-weight:800;color:var(--mute);font-size:14px;margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tag{background:var(--glass);color:var(--sea);border-radius:999px;padding:2px 10px;font-size:13px}
-:root[data-theme=dark] .tag{color:#9fe8e3}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#9fe8e3}}
+.tag{background:var(--soft);color:var(--sea2);border-radius:999px;padding:2px 10px;font-size:13px}
 .body{font-size:16.5px}
 .body ol,.body ul{padding-left:1.3em;margin:8px 0}
 .body li{margin:6px 0}
 .body p{margin:8px 0}
-.body .final{background:var(--glass);border-left:5px solid var(--coral);border-radius:12px;padding:10px 14px;font-weight:800;margin-top:12px}
-.body .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.body .final{background:var(--soft);border-left:5px solid var(--coral);border-radius:12px;padding:10px 14px;font-weight:800;margin-top:12px}
+.body .katex-display{overflow-x:auto;overflow-y:hidden}
 .cursor{display:inline-block;width:9px;height:18px;background:var(--coral);vertical-align:-3px;border-radius:2px;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .check{display:flex;gap:10px;align-items:center;margin-top:14px;border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px}
@@ -154,46 +169,121 @@ textarea{width:100%;min-height:118px;resize:vertical;border:1.5px solid var(--li
 .check.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .follow{display:flex;gap:8px;margin-top:14px}
-.follow .go{width:auto;flex:none;margin:0}
 .follow input{flex:1;min-height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px}
+.follow .go{width:auto}
 .xpPop{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--sun);color:#3a2a00;font:600 22px Fredoka,sans-serif;padding:10px 20px;border-radius:999px;pointer-events:none;animation:pop 1.4s forwards;z-index:9}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
 </style>
-<section class="wrap" aria-live="polite">
-  <article class="answer hide" id="answer">
+<section class="page" id="p-solve" aria-label="Solve">
+  <h1 class="ptitle">Solve</h1>
+  <p class="psub">Type it, snap it, or paste it. Math equations get an exact answer.</p>
+  <div class="card ask">
+    <div class="chips" id="chips" role="group" aria-label="Subject"></div>
+    <label for="q" class="hide">Your question</label>
+    <textarea id="q"></textarea>
+    <div class="preview hide" id="preview"><img id="previewImg" alt="Your photo"><span id="ocrStatus">Reading your photo…</span><button class="ghost" id="clearPhoto">Remove</button></div>
+    <div class="row">
+      <button class="ghost hide" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
+      <button class="ghost" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>Upload</button>
+      <input type="file" id="cam" accept="image/*" capture="environment" class="hide">
+      <input type="file" id="photo" accept="image/*" class="hide">
+    </div>
+    <div class="row"><div class="mode" role="group" aria-label="Help style"><button id="mFull" aria-pressed="true">Full steps</button><button id="mHint" aria-pressed="false">Hint first</button></div></div>
+    <div class="row"><button class="go" id="go">Solve with Atlas</button></div>
+    <p class="note">Snap your homework with Camera, or upload or paste a screenshot.</p>
+  </div>
+  <div class="brain" id="brain" aria-live="polite">
+    <h3 id="brainTitle">Starting Atlas…</h3>
+    <p id="brainText">Atlas's AI runs right on your phone, so it's free, private and works offline.</p>
+    <div class="track hide" id="brainTrack"><div class="fill" id="brainFill"></div></div>
+    <div class="row hide" id="brainCtl"><label class="hide" for="model">AI size</label><select id="model"><option value="smart">Smart · about 1.6 GB</option><option value="lite">Lite · about 0.9 GB, for older phones</option></select><button class="load" id="loadBtn">Set up now</button></div>
+  </div>
+  <article class="card answer hide" id="answer" aria-live="polite">
     <p class="qline"><span class="tag" id="aSubj">Math</span><span id="aQ"></span></p>
     <div class="body" id="aBody"></div>
     <div id="aCheck"></div>
-    <div class="acts" id="aActs">
-      <button class="ghost hide" id="stopBtn">Stop</button>
-      <button class="ghost hide" id="fullBtn">Show full solution</button>
-      <button class="ghost" id="copyBtn">Copy answer</button>
-      <button class="ghost" id="shareBtn">Share Atlas</button>
-    </div>
-    <form class="follow" id="followForm"><label for="follow" class="hide">Follow-up question</label><input id="follow" placeholder="Ask a follow-up, like: why step 2?"><button class="go" style="margin:0">Ask</button></form>
+    <div class="acts"><button class="ghost hide" id="stopBtn">Stop</button><button class="ghost hide" id="fullBtn">Show full solution</button><button class="ghost" id="copyBtn">Copy answer</button><button class="ghost" id="shareBtn">Share Atlas Math</button></div>
+    <form class="follow" id="followForm"><label for="follow" class="hide">Follow-up question</label><input id="follow" placeholder="Ask a follow-up, like: why step 2?"><button class="go">Ask</button></form>
   </article>
 </section>
 
 <style>
-.hist{margin:28px auto 0}
-.hist h2{font-size:22px;margin-bottom:10px}
-.hist ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.hist li button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:600;display:grid;gap:2px}
-.hist li small{color:var(--mute);font-weight:600}
-.empty{color:var(--mute);font-size:15px}
-footer{margin:36px auto 28px;color:var(--mute);font-size:13px;text-align:center}
-footer p{margin:4px 0}
+.pick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.pq{text-align:center;display:grid;gap:14px;padding:26px 18px}
+.pq .prob{font:600 clamp(30px,9vw,44px) Fredoka,sans-serif}
+.pq .row{justify-content:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.stat b{display:block;font:600 26px Fredoka,sans-serif}
+.stat span{font-size:13px;color:var(--mute);font-weight:700}
 </style>
-<section class="wrap hist">
-  <h2>Your recent questions</h2>
+<section class="page" id="p-practice" aria-label="Practice">
+  <h1 class="ptitle">Practice</h1>
+  <p class="psub">Endless problems, checked instantly. Each right answer earns 3 XP.</p>
+  <div class="pick" id="topics" role="group" aria-label="Topic"></div>
+  <div class="card pq">
+    <div class="prob" id="pProb"></div>
+    <form class="row" id="pForm"><label for="pAns" class="hide">Your answer</label><input class="ans" id="pAns" inputmode="decimal" placeholder="Answer" autocomplete="off"><button class="go">Check</button></form>
+    <p class="fb" id="pFb"></p>
+    <div class="row"><button class="ghost" id="pSkip">Next problem</button><button class="ghost" id="pHelp">Explain it</button></div>
+  </div>
+  <div class="stats"><div class="stat"><b id="sRight">0</b><span>Right</span></div><div class="stat"><b id="sRun">0</b><span>In a row</span></div><div class="stat"><b id="sBest">0</b><span>Best run</span></div></div>
+</section>
+
+<style>
+.hist ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.hist li button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:700;display:grid;gap:2px}
+.hist li small{color:var(--mute);font-weight:700}
+.empty{color:var(--mute)}
+</style>
+<section class="page hist" id="p-history" aria-label="History">
+  <h1 class="ptitle">History</h1>
+  <p class="psub">Your last 30 questions, saved on this phone. Tap one to open it.</p>
   <ul id="histList"></ul>
   <p class="empty" id="histEmpty">Nothing yet. Your first question earns 10 XP.</p>
 </section>
-<footer class="wrap">
-  <p><b>Atlas AI</b> · Make school fun again.</p>
-  <p>Atlas can make mistakes. Check important answers with your notes or teacher.</p>
-  <p>Private by design: the AI runs on your device, and your questions are never uploaded.</p>
-</footer>
+
+<style>
+.plans{display:grid;gap:14px}
+.plan{background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:20px;display:grid;gap:12px;position:relative}
+.plan.plus{border-color:var(--sea2)}
+.plan.prem{border:2px solid var(--sun);background:linear-gradient(180deg,color-mix(in srgb,var(--sun) 12%,var(--card)),var(--card) 40%)}
+.plan h2{font-size:26px}
+.badge{position:absolute;top:-12px;right:18px;background:var(--coral);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+.price{font:600 34px Fredoka,sans-serif}
+.price small{font:700 15px Nunito,sans-serif;color:var(--mute)}
+.perks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.perks li{display:flex;gap:10px;align-items:flex-start}
+.perks svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--ok)}
+.plan .go{width:100%}
+.plan .ghost{width:100%;justify-content:center}
+.fine{font-size:13px;color:var(--mute);margin-top:14px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;align-items:end;z-index:20}
+.sheet>div{background:var(--card);border-radius:26px 26px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;display:grid;gap:12px}
+.sheet h3{font-size:22px}
+.sheet p{margin:0;color:var(--mute)}
+</style>
+<section class="page" id="p-passes" aria-label="Passes">
+  <h1 class="ptitle">Passes</h1>
+  <p class="psub">Atlas Math is free forever. Passes add extra power for students who want more.</p>
+  <div class="plans" id="plans"></div>
+  <p class="fine">Sample prices. Passes renew monthly and can be cancelled any time.</p>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Pages">
+  <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#solve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Solve</a>
+  <a href="#practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Practice</a>
+  <a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</a>
+  <a href="#passes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>Passes</a>
+</nav>
+
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div>
+  <h3 id="sheetT">Passes are coming soon</h3>
+  <p id="sheetP"></p>
+  <button class="go" id="sheetOk">Got it</button>
+</div></div>
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"></script>
@@ -235,8 +325,9 @@ function renderXP() {
   const xp = store.get("xp", 0), lvl = Math.floor(xp / 100);
   $("xp").textContent = xp;
   $("streak").textContent = store.get("streak", 0);
-  $("lvlFill").style.width = (xp % 100) + "%";
-  $("lvlName").textContent = "Level " + (lvl + 1) + " · " + LEVELS[Math.min(lvl, LEVELS.length - 1)];
+  $("ringArc").style.strokeDashoffset = 264 - 2.64 * (xp % 100);
+  $("lvlNum").innerHTML = (lvl + 1) + "<small>LEVEL</small>";
+  $("lvlName").textContent = LEVELS[Math.min(lvl, LEVELS.length - 1)];
   $("lvlNext").textContent = (100 - (xp % 100)) + " XP to next level";
 }
 function addXP(n) {
@@ -490,14 +581,14 @@ async function ask(text, m, followUp) {
     if (solved && m === "full") return;
     pending = { text, mode: m };
     render(gpuOK === false ? "Atlas's AI can't run on this browser. See the note above for what to update." : "Got it! Atlas is still finishing its one-time setup. Your question will be answered automatically the moment it's ready.");
-    $("brain").scrollIntoView({ behavior: "smooth", block: "center" });
+    
     return;
   }
   $("followForm").classList.remove("hide");
   if (!followUp) thread = [{ role: "system", content: systemPrompt(subject, m) + (solved && m === "full" ? ` The exact, verified answer (from a math engine) is: ${solved.answer}. Show clear steps that reach exactly this answer, and make your Answer line match it. Do not add a CHECK line.` : "") }];
   thread.push({ role: "user", content: text });
   busy = true; $("go").disabled = true; $("stopBtn").classList.remove("hide");
-  $("answer").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => $("answer").scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   let out = "", t0 = 0;
   render("", true);
   try {
@@ -525,7 +616,7 @@ $("followForm").addEventListener("submit", (e) => {
 });
 $("copyBtn").onclick = async () => { try { await navigator.clipboard.writeText($("aBody").innerText); $("copyBtn").textContent = "Copied!"; setTimeout(() => $("copyBtn").textContent = "Copy answer", 1500); } catch {} };
 $("shareBtn").onclick = async () => {
-  const data = { title: "Atlas AI", text: "Atlas AI - Make school fun again. Free homework help that runs on your phone.", url: location.href.split("#")[0] };
+  const data = { title: "Atlas Math", text: "Atlas Math - Make school fun again. Exact answers and step-by-step homework help.", url: location.href.split("#")[0] };
   try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); $("shareBtn").textContent = "Link copied!"; setTimeout(() => $("shareBtn").textContent = "Share Atlas", 1500); } } catch {}
 };
 
@@ -545,7 +636,7 @@ $("histList").addEventListener("click", (e) => {
   const x = store.get("history", [])[+b.dataset.i]; if (!x) return;
   $("answer").classList.remove("hide"); $("aSubj").textContent = x.s; $("aQ").textContent = x.q;
   thread = [{ role: "system", content: systemPrompt(x.s, "full") }, { role: "user", content: x.q }, { role: "assistant", content: x.a }];
-  render(x.a); showCheck(mathCheck(x.a)); $("answer").scrollIntoView({ behavior: "smooth" });
+  render(x.a); showCheck(mathCheck(x.a)); go("solve"); setTimeout(() => $("answer").scrollIntoView({ behavior: "smooth" }), 50);
 });
 
 /* ---------- start ---------- */
@@ -562,6 +653,93 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   let reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded && !busy) { reloaded = true; location.reload(); } });
 }
+
+/* ---------- pages (hash routing) ---------- */
+const PAGES = ["home", "solve", "practice", "history", "passes"];
+function show() {
+  const name = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  for (const p of PAGES) $("p-" + p).classList.toggle("on", p === name);
+  document.querySelectorAll('.tabs a,.tnav a').forEach((a) => { if (a.getAttribute("href") === "#" + name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (name === "practice" && !pCur) nextP();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", show);
+function go(page) { if (location.hash !== "#" + page) location.hash = page; else show(); }
+
+/* ---------- home ---------- */
+const hr = new Date().getHours();
+$("hello").textContent = hr < 12 ? "Good morning, explorer!" : hr < 18 ? "Good afternoon, explorer!" : "Good evening, explorer!";
+const SUBCOL = ["#0e7c86","#ff5a3c","#ffc23d","#3aa0ff","#7bc96f","#ff8fb1"];
+$("subGrid").innerHTML = SUBJECTS.map((s, i) => `<button class="sub" data-s="${esc(s)}"><i style="background:${SUBCOL[i % SUBCOL.length]}"></i>${esc(s)}</button>`).join("");
+$("subGrid").addEventListener("click", (e) => { const b = e.target.closest(".sub"); if (!b) return; pickSubject(b.dataset.s); go("solve"); $("q").focus(); });
+function pickSubject(s) { subject = s; store.set("subject", s); for (const c of $("chips").children) c.setAttribute("aria-pressed", c.dataset.s === s); setExample(); }
+$("quickForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("quick").value.trim(); if (!v) return; $("q").value = v; $("quick").value = ""; go("solve"); ask(v, mode); });
+
+/* ---------- problem generator (exact answers) ---------- */
+const R = (a, b, rnd) => a + Math.floor(rnd() * (b - a + 1));
+const nz = (a, b, rnd) => { let v = 0; while (!v) v = R(a, b, rnd); return v; };
+const TOPICS = {
+  "Equations": (r) => { const x = R(-9, 12, r), a = nz(2, 9, r), b = R(-15, 15, r); return { q: `${a}x ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${a * x + b}`, a: x, hint: `Solve ${a}x + ${b} = ${a * x + b}` }; },
+  "Arithmetic": (r) => { const a = R(12, 99, r), b = R(3, 19, r), op = R(0, 2, r); return op === 0 ? { q: `${a} × ${b}`, a: a * b } : op === 1 ? { q: `${a * b} ÷ ${b}`, a: a } : { q: `${a} + ${b} × ${R(2, 9, r)}`.replace(/× (\d)/, (m, d) => "× " + d), a: null }; },
+  "Fractions": (r) => { const a = R(1, 5, r), b = R(2, 9, r), c = R(1, 5, r), d = R(2, 9, r); return { q: `${a}/${b} + ${c}/${d}`, a: a / b + c / d, hint: `${a}/${b} + ${c}/${d}` }; },
+  "Percents": (r) => { const p = [5, 10, 15, 20, 25, 30, 40, 50, 75][R(0, 8, r)], n = R(2, 40, r) * 10; return { q: `${p}% of ${n}`, a: p * n / 100, hint: `${p}% of ${n}` }; },
+  "Exponents": (r) => { const b = R(2, 9, r), e = R(2, b > 5 ? 2 : 4, r); return { q: `${b}^${e}`, a: b ** e }; },
+  "Quadratics": (r) => { const p = R(1, 9, r), q = R(1, 9, r); return { q: `x² − ${p + q}x + ${p * q} = 0  (larger x)`, a: Math.max(p, q), hint: `x^2 - ${p + q}x + ${p * q} = 0` }; },
+};
+function fixArith(t) { if (t.a === null) { const m = t.q.match(/(\d+) \+ (\d+) × (\d+)/); t.a = +m[1] + m[2] * m[3]; } return t; }
+const parseAns = (v) => { try { return Number(math.evaluate(norm(v).replace(/,/g, ""))); } catch { return NaN; } };
+const same = (a, b) => isFinite(a) && Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+
+// Daily challenge: same problem for everyone each day
+function seeded(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const dayKey = today(); let dSeed = 0; for (const c of dayKey) dSeed = dSeed * 31 + c.charCodeAt(0);
+const dRnd = seeded(dSeed), dTopic = Object.keys(TOPICS)[Math.floor(dRnd() * 6)], daily = fixArith(TOPICS[dTopic](dRnd));
+$("dProb").textContent = daily.q;
+if (store.get("dailyDone", "") === dayKey) { $("dFb").textContent = "Done for today. Come back tomorrow for a new one!"; $("dFb").className = "fb ok"; }
+$("dForm").addEventListener("submit", (e) => {
+  e.preventDefault(); const v = parseAns($("dAns").value);
+  if (same(v, daily.a)) { $("dFb").textContent = "Correct! +20 XP"; $("dFb").className = "fb ok"; if (store.get("dailyDone", "") !== dayKey) { store.set("dailyDone", dayKey); addXP(20); } }
+  else { $("dFb").textContent = "Not quite. Try again, or tap Solve to see the steps."; $("dFb").className = "fb bad"; }
+});
+
+/* ---------- practice ---------- */
+let pTopic = store.get("pTopic", "Equations"), pCur = null;
+$("topics").innerHTML = Object.keys(TOPICS).map((t) => `<button class="chip" aria-pressed="${t === pTopic}" data-t="${t}">${t}</button>`).join("");
+$("topics").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; pTopic = b.dataset.t; store.set("pTopic", pTopic); for (const c of $("topics").children) c.setAttribute("aria-pressed", c === b); nextP(); });
+function nextP() { pCur = fixArith(TOPICS[pTopic](Math.random)); $("pProb").textContent = pCur.q; $("pAns").value = ""; $("pFb").textContent = ""; }
+function pStats() { $("sRight").textContent = store.get("pRight", 0); $("sRun").textContent = store.get("pRun", 0); $("sBest").textContent = store.get("pBest", 0); }
+$("pForm").addEventListener("submit", (e) => {
+  e.preventDefault(); if (!pCur) return;
+  const v = parseAns($("pAns").value);
+  if (same(v, pCur.a)) {
+    const run = store.get("pRun", 0) + 1; store.set("pRun", run); store.set("pRight", store.get("pRight", 0) + 1); store.set("pBest", Math.max(run, store.get("pBest", 0)));
+    $("pFb").textContent = run > 2 ? `Correct! ${run} in a row!` : "Correct!"; $("pFb").className = "fb ok"; addXP(3); pStats(); setTimeout(nextP, 900);
+  } else { store.set("pRun", 0); pStats(); $("pFb").textContent = "Not quite, try again."; $("pFb").className = "fb bad"; }
+});
+$("pSkip").onclick = nextP;
+$("pHelp").onclick = () => { if (!pCur) return; const t = pCur.hint || pCur.q.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-"); pickSubject("Math"); $("q").value = t; go("solve"); ask(t, "full"); };
+pStats();
+
+/* ---------- passes ---------- */
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PASSES = [
+  { id: "free", name: "Atlas Math", price: "Free", per: "forever", perks: ["Exact answers for equations, fractions and more", "Step-by-step AI help in 13 subjects", "Camera and screenshot solving", "Daily challenge and practice with XP"], cta: "Your current plan" },
+  { id: "plus", name: "Atlas Math+", price: "$2.99", per: "/ month", perks: ["Everything in Atlas Math", "Unlimited saved history, synced to your account", "Extra practice topics: geometry, ratios, inequalities", "Custom themes and profile badges"], cta: "Get Atlas Math+" },
+  { id: "prem", name: "Atlas Math Premium", price: "$5.99", per: "/ month", badge: "Best value", perks: ["Everything in Atlas Math+", "Exam Mode: timed tests with a score report", "Personal study plan for your next test", "Advanced calculus and statistics solving", "Double XP weekends and exclusive levels", "First access to new features"], cta: "Get Premium" },
+];
+$("plans").innerHTML = PASSES.map((p) => `<article class="plan ${p.id}">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+  <h2>${p.name}</h2><div class="price">${p.price} <small>${p.per}</small></div>
+  <ul class="perks">${p.perks.map((x) => `<li>${CHECK}<span>${x}</span></li>`).join("")}</ul>
+  ${p.id === "free" ? `<button class="ghost" disabled>${p.cta}</button>` : `<button class="go" data-pass="${p.name}">${p.cta}</button>`}</article>`).join("");
+$("plans").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pass]"); if (!b) return;
+  $("sheetP").textContent = `${b.dataset.pass} isn't on sale yet. Payments are switching on soon. Everything in the free plan works today, so keep exploring!`;
+  $("sheet").classList.remove("hide"); $("sheetOk").focus();
+});
+$("sheetOk").onclick = () => $("sheet").classList.add("hide");
+$("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").classList.add("hide"); });
+
+show();
 </script>
 </body>
 </html>
