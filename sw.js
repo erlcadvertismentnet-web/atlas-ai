@@ -1,8 +1,8 @@
 // Atlas AI service worker: makes the app installable and open offline.
 // (The AI model itself is cached separately by WebLLM.)
-const CACHE = "atlas-shell-v1";
+const CACHE = "atlas-shell-v2";
 const SHELL = ["./", "./index.html", "./worker.js", "./manifest.webmanifest",
-  "./icons/icon-192.png", "./icons/icon-512.png"];
+  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/logo.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

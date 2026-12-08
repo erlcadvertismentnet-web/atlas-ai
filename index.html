@@ -40,6 +40,7 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,.chip:focus-vis
 .top svg.contours{position:absolute;inset:0;width:100%;height:100%;opacity:.22;pointer-events:none}
 .bar{display:flex;align-items:center;gap:10px;padding:14px 0;position:relative}
 .logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo .mark{background:#fff;border-radius:14px;padding:3px;display:block}
 .logo b{font:600 24px Fredoka,sans-serif;letter-spacing:.2px}
 .logo small{display:block;font-size:13px;opacity:.85;font-weight:600;margin-top:-2px}
 .pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap}
@@ -57,7 +58,7 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,.chip:focus-vis
   <div class="wrap">
     <div class="bar">
       <div class="logo">
-        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#78d6d2" stroke="#fff" stroke-width="2"/><g stroke="#0b5d66" stroke-width="1.6" fill="none"><ellipse cx="20" cy="20" rx="6" ry="13"/><path d="M20 7v26M7.5 16.5h25M7.5 23.5h25"/></g><path d="M3 22c2-5 32-9 34-4" stroke="#ff5a3c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="14" r="3" fill="#ffc93c"/></svg>
+        <img src="icons/logo.png" alt="" width="44" height="44" class="mark">
         <div><b>Atlas AI</b><small>Make school fun again.</small></div>
       </div>
       <span class="pill" title="Study streak"><svg viewBox="0 0 24 24" fill="#ffc93c"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="streak">0</span></span>
@@ -98,12 +99,14 @@ textarea{width:100%;min-height:118px;resize:vertical;border:1.5px solid var(--li
     <textarea id="q" placeholder="Example: Solve 3x - 7 = 11, or: Why did World War I start?"></textarea>
     <div class="preview hide" id="preview"><img id="previewImg" alt="Your photo"><span id="ocrStatus">Reading your photo…</span><button class="ghost" id="clearPhoto" aria-label="Remove photo">Remove</button></div>
     <div class="row">
-      <button class="ghost" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</button>
+      <button class="ghost" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
+      <button class="ghost" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>Upload</button>
+      <input type="file" id="cam" accept="image/*" capture="environment" class="hide">
       <input type="file" id="photo" accept="image/*" class="hide">
       <div class="mode" role="group" aria-label="Help style"><button id="mFull" aria-pressed="true">Full steps</button><button id="mHint" aria-pressed="false">Hint first</button></div>
       <button class="go" id="go">Ask Atlas</button>
     </div>
-    <p class="note">Tip: you can also paste a screenshot straight into the box.</p>
+    <p class="note">Tip: tap Camera to snap your homework, or paste a screenshot into the box. Math equations are solved exactly by Atlas's math engine.</p>
   </section>
 </main>
 
@@ -194,6 +197,7 @@ footer p{margin:4px 0}
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/all.min.js"></script>
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const SUBJECTS = ["Math","Calculus","Statistics","Physics","Chemistry","Biology","Economics","Business","Literature","Writing","History","Social Science","Other"];
@@ -283,6 +287,8 @@ async function readPhoto(file) {
   } catch (err) { $("ocrStatus").textContent = "Photo reader failed to load. Check your connection, or type the question."; }
 }
 $("photoBtn").onclick = () => $("photo").click();
+$("camBtn").onclick = () => $("cam").click();
+$("cam").onchange = (e) => readPhoto(e.target.files[0]);
 $("photo").onchange = (e) => readPhoto(e.target.files[0]);
 $("clearPhoto").onclick = () => { $("preview").classList.add("hide"); $("photo").value = ""; if (photoText) $("q").value = $("q").value.replace(photoText, "").trim(); photoText = ""; };
 $("q").addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith("image/")); if (f) { e.preventDefault(); readPhoto(f); } });
@@ -378,13 +384,52 @@ function mathCheck(text) {
     return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b)) ? "ok" : "bad";
   } catch { return null; }
 }
-function quickCalc(q) {
-  const t = norm(q.replace(/^(what is|calculate|compute|solve)\s*/i, "").replace(/[?=]\s*$/, ""));
-  if (!/\d/.test(t) || !/[+\-*/^%(]|sqrt|sin|cos|tan|log/.test(t)) return null;
-  if (/[a-z]/i.test(t.replace(/sqrt|sin|cos|tan|log|ln|abs|pi|deg/gi, ""))) return null;
-  try { const v = math.evaluate(t); return typeof v === "number" && isFinite(v) ? { expr: t, value: math.format(v, { precision: 12 }) } : null; } catch { return null; }
+/* Exact math engine (nerdamer): equations, systems, simplifying, derivatives, integrals, arithmetic. */
+const FN = /\b(sqrt|sin|cos|tan|asin|acos|atan|log|ln|abs|pi|exp)\b/gi;
+function cleanMath(t) {
+  return norm(t).replace(/\b(solve|simplify|calculate|compute|evaluate|find|what is|what's|for [a-z]|the value of|please)\b/gi, " ")
+    .replace(/\bln\(/g, "log(").replace(/[?:]/g, " ").replace(/\s+/g, " ").trim().replace(/^[,.\s]+|[,.\s]+$/g, "");
 }
-
+function looksLikeMath(t) {
+  if (!/\d|[a-z]\s*[\^=+\-*/]/i.test(t)) return false;
+  const words = t.replace(FN, "").match(/[a-z]{2,}/gi);       // real words left = a word problem, not pure math
+  return !words && /^[0-9a-z+\-*/^().,=\s]+$/i.test(t);
+}
+const tex = (x) => { try { return "$" + nerdamer(x).toTeX().replace(/\\mathrm\{(sin|cos|tan|log|ln)\}/g, "\\$1").replace(/(^|[^\\a-z])(sin|cos|tan|log|ln)(?=\\left|\()/g, "$1\\$2") + "$"; } catch { return String(x); } };
+function solveMath(q) {
+  const N = window.nerdamer; if (!N) return null;
+  let t = q.trim(), kind = null;
+  const pc = t.match(/^(?:what is\s+)?([\d.]+)\s*%\s*of\s*([\d.]+)\s*\??$/i);
+  if (pc) return { answer: String(+(pc[1] * pc[2] / 100).toPrecision(12)), kind: "Percent" };
+  const d = t.match(/^(?:find\s+)?(?:the\s+)?(?:derivative of|differentiate|d\/dx)\s*(.+?)(?:\s+with respect to\s+([a-z]))?\s*$/i);
+  const i = t.match(/^(?:find\s+)?(?:the\s+)?(?:integral of|integrate|antiderivative of)\s*(.+?)(?:\s*d([a-z]))?\s*$/i);
+  try {
+    if (d) { const e = cleanMath(d[1]), v = d[2] || (e.match(/[a-z]/i) || ["x"])[0]; if (!looksLikeMath(e)) return null;
+      return { answer: tex(N.diff(e, v).toString()) + "", kind: "Derivative" }; }
+    if (i) { const e = cleanMath(i[1]), v = i[2] || (e.match(/[a-z]/i) || ["x"])[0]; if (!looksLikeMath(e)) return null;
+      return { answer: tex(N.integrate(e, v).toString()) + " + C", kind: "Integral" }; }
+    t = cleanMath(t); if (!looksLikeMath(t)) return null;
+    const vars = [...new Set((t.replace(FN, "").match(/[a-z]/gi) || []).map((c) => c.toLowerCase()))].filter((c) => c !== "e");
+    const eqs = t.split(/\s*(?:,|;|\band\b|\n)\s*/).filter((x) => x.includes("="));
+    if (eqs.length > 1) {
+      const sol = N.solveEquations(eqs);
+      if (!sol.length) return { answer: "No solution", kind: "System of equations" };
+      return { answer: sol.map(([v, val]) => v + " = " + tex(val).replace(/^\$|\$$/g, "")).map((x) => "$" + x + "$").join(", "), kind: "System of equations" };
+    }
+    if (t.includes("=")) {
+      const v = vars.includes("x") ? "x" : vars[0];
+      if (!v) { const [l, r] = t.split("="); const ok = Math.abs(N(l).evaluate().valueOf() - N(r).evaluate().valueOf()) < 1e-9; return { answer: ok ? "True" : "False", kind: "Check" }; }
+      const all = N.solve(t, v).toString().replace(/^\[|\]$/g, "").split(",").filter(Boolean);
+      const sol = all.filter((x) => !/\bi\b|e[+-]\d{2}/.test(x));      // keep real solutions only
+      if (!sol.length) return { answer: "No real solution", kind: "Equation" };
+      return { answer: sol.map((x) => "$" + v + " = " + tex(x).replace(/^\$|\$$/g, "") + "$").join(" or "), kind: "Equation" };
+    }
+    if (vars.length) return { answer: tex(N("simplify(" + t + ")").toString()), kind: "Simplified" };
+    const exact = N(t), dec = exact.evaluate().text("decimals");
+    const ex = exact.toString(), decShort = String(+(+dec).toPrecision(12));
+    return { answer: ex.includes("/") || /sqrt|pi/.test(ex) ? tex(ex) + " ≈ " + decShort : decShort, kind: "Calculation" };
+  } catch { return null; }
+}
 /* ---------- rendering ---------- */
 function render(md, streaming) {
   const lines = md.replace(/^\s*CHECK:.*$/gim, "").trim().split("\n");
@@ -408,6 +453,11 @@ function render(md, streaming) {
 }
 const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3L17 9"/></svg>';
 const ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>';
+function showEngine(r) {
+  $("aCheck").innerHTML = `<div class="check ok">${ICON_OK}<span>Exact answer from Atlas's math engine (${esc(r.kind)}): <b class="eng"></b></span></div>`;
+  const b = $("aCheck").querySelector(".eng"); b.textContent = r.answer;
+  if (window.renderMathInElement) try { renderMathInElement(b, { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false }); } catch {}
+}
 function showCheck(r) {
   $("aCheck").innerHTML = r === "ok" ? `<div class="check ok">${ICON_OK}Double-checked: the math in this answer adds up.</div>`
     : r === "bad" ? `<div class="check bad">${ICON_BAD}Heads up: Atlas's calculator got a different result. Re-check the steps before you use this answer.</div>` : "";
@@ -420,19 +470,21 @@ async function ask(text, m, followUp) {
   $("aSubj").textContent = subject; $("aCheck").innerHTML = ""; $("fullBtn").classList.add("hide");
   if (!followUp) { $("aQ").textContent = text.length > 140 ? text.slice(0, 140) + "…" : text; lastQuestion = { text, subject }; }
 
-  const qc = !followUp && quickCalc(text);
-  if (qc && m === "full") {
-    render(`Quick calculator result for ${qc.expr}\nAnswer: ${qc.value}`); $("followForm").classList.add("hide");
-    showCheck("ok"); saveHistory(text, "Answer: " + qc.value); addXP(5); return;
+  const solved = !followUp && solveMath(text);
+  if (solved && m === "full") {
+    showEngine(solved);
+    saveHistory(text, "Answer: " + solved.answer);
+    if (!engine) { render(solved.kind + "\nAnswer: " + solved.answer + "\nAtlas will add step-by-step explanations once its AI finishes setting up."); addXP(5); return; }
   }
   if (!engine) {
+    if (solved && m === "full") return;
     pending = { text, mode: m };
     render(gpuOK === false ? "Atlas's AI can't run on this browser. See the note above for what to update." : "Got it! Atlas is still finishing its one-time setup. Your question will be answered automatically the moment it's ready.");
     $("brain").scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
   $("followForm").classList.remove("hide");
-  if (!followUp) thread = [{ role: "system", content: systemPrompt(subject, m) }];
+  if (!followUp) thread = [{ role: "system", content: systemPrompt(subject, m) + (solved && m === "full" ? ` The exact, verified answer (from a math engine) is: ${solved.answer}. Show clear steps that reach exactly this answer, and make your Answer line match it. Do not add a CHECK line.` : "") }];
   thread.push({ role: "user", content: text });
   busy = true; $("go").disabled = true; $("stopBtn").classList.remove("hide");
   $("answer").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -448,9 +500,9 @@ async function ask(text, m, followUp) {
   busy = false; $("go").disabled = false; $("stopBtn").classList.add("hide");
   render(out);
   thread.push({ role: "assistant", content: out });
-  if (m === "full") showCheck(mathCheck(out));
+  if (m === "full") { if (solved) showEngine(solved); else showCheck(mathCheck(out)); }
   if (m === "hint") $("fullBtn").classList.remove("hide");
-  if (!followUp) saveHistory(text, out);
+  if (!followUp && !solved) saveHistory(text, out);
   addXP(followUp ? 2 : 10);
 }
 $("go").onclick = () => ask($("q").value, mode);
