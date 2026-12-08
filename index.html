@@ -76,7 +76,8 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,.chip:focus-vis
 .ask{background:var(--card);border-radius:24px;padding:18px;margin-top:-64px;position:relative;box-shadow:0 14px 40px -18px rgba(5,50,55,.45);border:1px solid var(--line)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
 .chip{flex:none;border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:38px;padding:0 14px;font-weight:700;font-size:14px;color:var(--mute)}
-.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--coral)}
+.chips{padding:6px 6px 12px}
 textarea{width:100%;min-height:118px;resize:vertical;border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--bg);font-size:16px;line-height:1.5}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .ghost{background:var(--glass);color:var(--ink);display:inline-flex;align-items:center;gap:8px}
@@ -99,14 +100,14 @@ textarea{width:100%;min-height:118px;resize:vertical;border:1.5px solid var(--li
     <textarea id="q" placeholder="Example: Solve 3x - 7 = 11, or: Why did World War I start?"></textarea>
     <div class="preview hide" id="preview"><img id="previewImg" alt="Your photo"><span id="ocrStatus">Reading your photo…</span><button class="ghost" id="clearPhoto" aria-label="Remove photo">Remove</button></div>
     <div class="row">
-      <button class="ghost" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
+      <button class="ghost hide" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
       <button class="ghost" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>Upload</button>
       <input type="file" id="cam" accept="image/*" capture="environment" class="hide">
       <input type="file" id="photo" accept="image/*" class="hide">
       <div class="mode" role="group" aria-label="Help style"><button id="mFull" aria-pressed="true">Full steps</button><button id="mHint" aria-pressed="false">Hint first</button></div>
       <button class="go" id="go">Ask Atlas</button>
     </div>
-    <p class="note">Tip: tap Camera to snap your homework, or paste a screenshot into the box. Math equations are solved exactly by Atlas's math engine.</p>
+    <p class="note">Tip: snap your homework with Camera, or upload or paste a screenshot. Math equations are solved exactly by Atlas's math engine.</p>
   </section>
 </main>
 
@@ -201,6 +202,14 @@ footer p{margin:4px 0}
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const SUBJECTS = ["Math","Calculus","Statistics","Physics","Chemistry","Biology","Economics","Business","Literature","Writing","History","Social Science","Other"];
+const EXAMPLES = {
+  Math: "Example: Solve 3x - 7 = 11", Calculus: "Example: derivative of x^3*sin(x)", Statistics: "Example: Find the mean and median of 4, 8, 15, 16, 23, 42",
+  Physics: "Example: A car speeds up from 0 to 20 m/s in 5 s. What is its acceleration?", Chemistry: "Example: Balance H2 + O2 -> H2O",
+  Biology: "Example: What is the difference between mitosis and meiosis?", Economics: "Example: What happens to price when demand rises?",
+  Business: "Example: What is the difference between revenue and profit?", Literature: "Example: What is the theme of The Giver?",
+  Writing: "Example: Help me write a thesis statement about social media", History: "Example: Why did World War I start?",
+  "Social Science": "Example: What is the difference between a republic and a democracy?", Other: "Ask Atlas anything about your homework" };
+const setExample = () => { $("q").placeholder = EXAMPLES[subject] || EXAMPLES.Other; };
 const NUMERIC = new Set(["Math","Calculus","Statistics","Physics","Chemistry","Economics"]);
 const LEVELS = ["Rookie Explorer","Map Reader","Trail Finder","Pathfinder","Navigator","Trailblazer","Cartographer","World Walker","Legend","Atlas"];
 const MODELS = { smart: "Qwen2.5-1.5B-Instruct", lite: "Llama-3.2-1B-Instruct" };
@@ -253,6 +262,7 @@ $("chips").addEventListener("click", (e) => {
   const b = e.target.closest(".chip"); if (!b) return;
   subject = b.dataset.s; store.set("subject", subject);
   for (const c of $("chips").children) c.setAttribute("aria-pressed", c === b);
+  setExample();
 });
 function setMode(m) { mode = m; $("mFull").setAttribute("aria-pressed", m === "full"); $("mHint").setAttribute("aria-pressed", m === "hint"); }
 $("mFull").onclick = () => setMode("full");
@@ -539,7 +549,11 @@ $("histList").addEventListener("click", (e) => {
 });
 
 /* ---------- start ---------- */
-renderXP(); renderHistory(); initBrain();
+renderXP(); renderHistory(); setExample(); initBrain();
+// Camera button only on phones and tablets (touch screen + mobile device).
+const isPhone = matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0 &&
+  (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.mobile));
+if (isPhone) $("camBtn").classList.remove("hide");
 // Updates: every time you push a change, phones pick it up the next time Atlas is opened or brought back to the front.
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
